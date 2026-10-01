@@ -4,7 +4,6 @@ fn main() {
     loop{
         println!("adoro ASA e puh");
         if cona == BRK { break;}
-        cona+=1;
-        
+        cona+=1;       
     }
 }

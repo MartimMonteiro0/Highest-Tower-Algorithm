@@ -6,6 +6,49 @@ use std::io::{self, BufRead};
 // em incrementos de 90
 // objetivo erguer a torre com maior altura
 
+fn calcular_altura( blocos: &Vec<[u32 ; 3]>) -> u32{
+
+    let mut  height = 0;
+    for i in 0..blocos.len(){
+        height+=blocos[i][2];
+    }
+    height
+}
+fn maximizar_base(bloco: &[u32 ; 3]) -> [u32 ; 3]{
+
+
+    [0,0,0]
+}
+
+fn maximizar_altura(bloco: &[u32 ; 3]) -> [u32 ; 3]{
+    let mut max_altura : u32;
+    let mut largura1 = bloco[0];
+    let mut comprimento1 = bloco[1];
+    let mut altura1 = bloco[2];
+
+    max_altura = altura1;
+    loop{
+        let mut temp;
+        if largura1 > max_altura{
+            temp = max_altura;
+            max_altura = largura1;
+            altura1 = max_altura;
+            largura1 = temp;
+
+        }
+        if comprimento1 > max_altura {
+            temp = max_altura;
+            max_altura = comprimento1;
+            altura1 = max_altura;
+            comprimento1 = temp;
+        }
+
+        if altura1 == max_altura{
+            break;
+        }
+    }
+    [largura1, comprimento1, altura1]
+}
 //input
 // uma linha contendo um inteiro positivo n, que corresponde ao numero de tipos
 // de blocos diferentes que os fornecedores cpnseguem fabricar
@@ -78,40 +121,20 @@ fn main(){
     let mut output_bloc: Vec< [u32 ; 3] > = Vec::new();
     let mut max_altura : u32;
 
-    //bem vou tentar só para um bloco, depois vou tentar generalizar...
+    //bem vou tentar só para tipo de um bloco, depois vou tentar generalizar...
     // bem a questao é no incio devo tentar maximizar altura ou nao? existe exemplos que fazem
     // isso, mas acho que nao e esse o caminho
     // e se tentarsemos maximizar a base, para tentar caber mais, vamos só com um tipo agora
-    let i :usize = 0;
-    let mut largura1 = dimensao_blocos[i][0];
-    let mut comprimento1 = dimensao_blocos[i][1];
-    let mut altura1 = dimensao_blocos[i][2];
-
-    max_altura = altura1;
-
-    loop{
-        let mut temp;
-        if largura1 > max_altura{
-            temp = max_altura;
-            max_altura = largura1;
-            altura1 = max_altura;
-            largura1 = temp;
-
-        }
-        if comprimento1 > max_altura {
-            temp = max_altura;
-            max_altura = comprimento1;
-            altura1 = max_altura;
-            comprimento1 = temp;
-        }
-
-        if altura1 == max_altura{
-            break;
-        }
-    }
-
-    output_bloc.push([largura1, comprimento1, altura1]);
 
 
+    //maximizar altura
+    maximizar_altura(&dimensao_blocos[0]);
+
+    //maximizar base
+    maximizar_base(&dimensao_blocos[0]);
+
+
+
+    max_altura = calcular_altura(&output_bloc);
     print_output(output_bloc,max_altura);
 }

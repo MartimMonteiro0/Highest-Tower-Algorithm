@@ -6,6 +6,9 @@ use std::io::{self, BufRead};
 // em incrementos de 90
 // objetivo erguer a torre com maior altura
 
+
+const MIN: u8 = 1 << 0;
+const MAX: u8 = 1 << 1;
 fn calcular_altura( blocos: &Vec<[u32 ; 3]>) -> u32{
 
     let mut  height = 0;
@@ -14,11 +17,73 @@ fn calcular_altura( blocos: &Vec<[u32 ; 3]>) -> u32{
     }
     height
 }
-fn maximizar_base(bloco: &[u32 ; 3]) -> [u32 ; 3]{
 
+fn maximzar_base( bloco: &[u32 ; 3] ) -> [u32 ; 3]{
 
-    [0,0,0]
+    let mut max_base : [u32 ; 3] = [0 ; 3];
+    
+    let mut largura1 = bloco[0];
+    let mut comprimento1 = bloco[1];
+    let mut altura1 = bloco[2];
+
+    loop {
+        let mut temp;
+        if altura1 > comprimento1{
+            temp = comprimento1;
+            comprimento1 = altura1;
+            altura1 = temp;
+        }
+
+        if altura1 > largura1{
+            temp = largura1;
+            largura1 = altura1;
+            altura1 = temp;
+        }
+
+        if comprimento1 >= altura1 && largura1 >= altura1{
+            break;
+        }
+    }
+
+    max_base[0] = largura1;
+    max_base[1] = comprimento1;
+    max_base[2] = altura1;
+    
+    max_base
 }
+
+fn checks_if_fits_base(){
+    
+}
+fn modificar_base(bloco: &[u32 ; 3], op : u8) -> Vec<[u32 ; 3]>{
+    //nestes ifs descobrimos as bases, depois deles criamos duas bases diferentes
+    let base_block: [u32 ; 3]; 
+    if (op & MIN) == MIN{
+        //minimizar, basicamente tornar a base com dimensoes mais pequenas
+        base_block = maximizar_altura(bloco);
+    }
+    else if (op & MAX) == MAX {
+        base_block = maximzar_base(bloco);
+    }
+    else {
+        //caso nao de certo, nao sei porque lol
+        return vec![];
+    }
+
+    
+    let mut possible_bases: Vec<[u32 ; 3]> = Vec::new();
+    
+    let largura1 = base_block[0];
+    let comprimento1 = base_block[1];
+    let altura1 = base_block[2];
+
+    possible_bases.push([largura1, comprimento1, altura1]);
+    possible_bases.push([comprimento1, largura1, altura1]);
+
+
+    possible_bases
+}
+
 
 fn maximizar_altura(bloco: &[u32 ; 3]) -> [u32 ; 3]{
     let mut max_altura : u32;
@@ -130,9 +195,10 @@ fn main(){
     //maximizar altura
     maximizar_altura(&dimensao_blocos[0]);
 
-    //maximizar base
-    maximizar_base(&dimensao_blocos[0]);
+    //maximizar base ou minimizar base
+    modificar_base(&dimensao_blocos[0], 1);
 
+    checks_if_fits_base();
 
 
     max_altura = calcular_altura(&output_bloc);

@@ -9,6 +9,7 @@ use std::io::{self, BufRead};
 
 const MIN: u8 = 1 << 0;
 const MAX: u8 = 1 << 1;
+
 fn calcular_altura( blocos: &Vec<[u32 ; 3]>) -> u32{
 
     let mut  height = 0;
@@ -21,7 +22,7 @@ fn calcular_altura( blocos: &Vec<[u32 ; 3]>) -> u32{
 fn maximzar_base( bloco: &[u32 ; 3] ) -> [u32 ; 3]{
 
     let mut max_base : [u32 ; 3] = [0 ; 3];
-    
+
     let mut largura1 = bloco[0];
     let mut comprimento1 = bloco[1];
     let mut altura1 = bloco[2];
@@ -48,16 +49,84 @@ fn maximzar_base( bloco: &[u32 ; 3] ) -> [u32 ; 3]{
     max_base[0] = largura1;
     max_base[1] = comprimento1;
     max_base[2] = altura1;
-    
+
     max_base
 }
 
-fn checks_if_fits_base(){
-    
+
+/*
+ * 1 << 0 nao cabe
+ * 1 << 1 cabe
+ * 1 << 2 primeiro do max
+ * 1 << 3 segundo do max
+ * 1 << 4 primeiro do min
+ * 1 << 5 segundo do min
+ */
+fn checks_if_fits_base( base_max: &Vec<[ u32; 3]>, base_min: &Vec<[ u32; 3]> ) -> u8{
+
+    // ambos tem o mesmo tamanho
+
+        let lar_max = base_max[0][0];
+        let comp_max = base_max[0][1];
+
+        let lar_min = base_min[0][0];
+        let comp_min = base_min[0][1];
+
+        if lar_min < lar_max && comp_min < comp_max {
+            return 1 << 1 | 1 << 2 | 1 << 4;
+        }
+        else if lar_min < comp_max && comp_min < lar_max {
+            return 1 << 1 | 1 << 3 | 1 << 4;
+        }
+        else if comp_min < lar_max && lar_min < comp_max {
+            return 1 << 1 | 1 << 2 | 1 << 5;
+        }
+
+        1 << 0
+
 }
+
+fn try_fit (base_max: Vec<[ u32; 3]>, base_min: Vec<[ u32; 3]>, output :&mut Vec<[ u32; 3]>) -> bool{
+    let flag = checks_if_fits_base(&base_max, &base_min);
+
+    let base1 :[u32; 3];
+    let base2 :[u32; 3];
+
+
+    if (flag & 1 << 0) == 1 << 0{
+        return false;
+    }
+    if ( flag & 1 << 2)== 1 << 2{
+        base1 = base_max[0];
+    }
+    else if ( flag & 1 << 3) == 1 << 3{
+        base1 = base_max[1];
+    }else {
+        base1 = [0,0,0];
+    }
+
+    if ( flag & 1 << 4) == 1 << 4 {
+        base2 = base_min[0];
+    }
+    else if ( flag & 1 << 5) == 1 << 5 {
+        base2 = base_min[1];
+    }
+    else {
+        base2 = [0,0,0];
+    }
+
+    output.push(base1);
+    output.push(base2);
+    true
+}
+
+/*fn merge(base_max: Vec<[ u32; 3]>, base_min: Vec<[ u32; 3]>, output: Vec<[ u32; 3]>){
+    output.push(base_max, base_min);
+}
+*/
 fn modificar_base(bloco: &[u32 ; 3], op : u8) -> Vec<[u32 ; 3]>{
     //nestes ifs descobrimos as bases, depois deles criamos duas bases diferentes
-    let base_block: [u32 ; 3]; 
+    let base_block: [u32 ; 3];
     if (op & MIN) == MIN{
         //minimizar, basicamente tornar a base com dimensoes mais pequenas
         base_block = maximizar_altura(bloco);
@@ -70,9 +139,8 @@ fn modificar_base(bloco: &[u32 ; 3], op : u8) -> Vec<[u32 ; 3]>{
         return vec![];
     }
 
-    
     let mut possible_bases: Vec<[u32 ; 3]> = Vec::new();
-    
+
     let largura1 = base_block[0];
     let comprimento1 = base_block[1];
     let altura1 = base_block[2];
@@ -184,21 +252,23 @@ fn main(){
     //escolhiamos por exemplo o primweiro tipo e a sua altura
 
     let mut output_bloc: Vec< [u32 ; 3] > = Vec::new();
-    let mut max_altura : u32;
+    let max_altura : u32;
 
     //bem vou tentar só para tipo de um bloco, depois vou tentar generalizar...
     // bem a questao é no incio devo tentar maximizar altura ou nao? existe exemplos que fazem
     // isso, mas acho que nao e esse o caminho
     // e se tentarsemos maximizar a base, para tentar caber mais, vamos só com um tipo agora
 
+    //maximizar base
+    let tipo_base_max = modificar_base(&dimensao_blocos[0], MAX);
+    let tipo_base_min = modificar_base(&dimensao_blocos[0], MIN);
 
-    //maximizar altura
-    maximizar_altura(&dimensao_blocos[0]);
+    let fit = try_fit(tipo_base_max , tipo_base_min, &mut output_bloc);
 
-    //maximizar base ou minimizar base
-    modificar_base(&dimensao_blocos[0], 1);
+    if fit == false{
+        return;
+    }
 
-    checks_if_fits_base();
 
 
     max_altura = calcular_altura(&output_bloc);

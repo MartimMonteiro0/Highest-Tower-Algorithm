@@ -120,10 +120,8 @@ fn try_fit (base_max: Vec<[ u32; 3]>, base_min: Vec<[ u32; 3]>, output :&mut Vec
     true
 }
 
-/*fn merge(base_max: Vec<[ u32; 3]>, base_min: Vec<[ u32; 3]>, output: Vec<[ u32; 3]>){
-    output.push(base_max, base_min);
-}
-*/
+
+
 fn modificar_base(bloco: &[u32 ; 3], op : u8) -> Vec<[u32 ; 3]>{
     //nestes ifs descobrimos as bases, depois deles criamos duas bases diferentes
     let base_block: [u32 ; 3];
@@ -259,7 +257,17 @@ fn main(){
     // isso, mas acho que nao e esse o caminho
     // e se tentarsemos maximizar a base, para tentar caber mais, vamos só com um tipo agora
 
-    //maximizar base
+
+    // fazer uma funçao que calculava a base min e base max de i bloco,
+    // depois como tentavamos ordenar decrescente pelas dimensoes do bloco
+    // a questao é que temos verificar ao mesmo tempo, se cabe na base e se tem altura maxima possivel
+    // começamos no merge
+    // merge( &mut output_bloc)
+    // calculate_all_bases(&dimensao_blocos);
+    // sort_bases( Vec < Vec < [u32; 3]>>) -> Vec < [u32; 3]>;
+    // fits();
+    // maximize_height( Vec < [u32; 3]> ) -> Vec < [u32; 3]>;
+    //
     let tipo_base_max = modificar_base(&dimensao_blocos[0], MAX);
     let tipo_base_min = modificar_base(&dimensao_blocos[0], MIN);
 
@@ -273,4 +281,34 @@ fn main(){
 
     max_altura = calcular_altura(&output_bloc);
     print_output(output_bloc,max_altura);
+}
+
+#[cfg(test)]
+mod test{
+    use super::*;
+    #[test]
+    fn try_1_type(){
+        let type1 = [5, 10 , 20];
+        let type2 = [ 20, 3, 2];
+        let type3 = [ 8, 9, 10];
+        let type4 = [ 20, 10, 5];
+
+        let ouptut1 : Vec<[u32;3] > = Vec::new();
+        let ouptut2 : Vec<[u32;3] > = Vec::new();
+        let ouptut3 : Vec<[u32;3] > = Vec::new();
+        let ouptut4 : Vec<[u32;3]  > = Vec::new(); 
+
+        //depois dentro destes asserts, vai ter um funçao que faça o algoritmo completo
+
+        /*assert_eq!();
+        assert_eq!();
+        assert_eq!();
+        assert_eq!();
+        */
+    }
+
+    #[test]
+    fn try_2_or_more_types(){
+        /* bla bla */
+    }
 }

@@ -4,6 +4,7 @@
 // em incrementos de 90
 // objetivo erguer a torre com maior altura
 
+const NONE :u32 = u32::MAX;
 
 use std::io::{self, BufRead};
 
@@ -14,9 +15,52 @@ struct Bloco{
     a: u32,
 }
 
-struct tree{
-    
+// escolha de Fenwick tree, este vai ser o nosso DP
+// guarda entao a DP, e o indice do bloco usado do vetor dos blocos
+struct Fenw{
+    t : Vec<( u32, u32)>
 }
+
+impl Fenw {
+
+    #[inline]
+    fn new( n : usize) -> Self{
+        Self{
+            t: vec![(0,0); n + 1],
+        }
+    }
+    #[inline]
+    fn uptade( &mut self, mut idx: usize, val: (u32, u32) ){
+        while idx < self.t.len() {
+            if self.t[idx].0 < val.0{
+                self.t[idx] = val;
+            }
+            idx += idx & idx.wrapping_neg();
+        }
+        
+    }
+
+    #[inline]
+    fn querry( &self, mut idx: usize ) -> ( u32, u32){
+        let mut higher = ( 0, 0);
+       
+        while idx > 0 {
+            // em rust os tuplos indexam assim...
+            if self.t[idx].0 > higher.0{
+                higher = self.t[idx];
+            }
+
+            // 1 0 1 1 // 1 0 1 0 0 
+            // se eu quisesse retirar aquele um?
+            // entao tira 1 e depois fazia and bitwase
+            //  exemplo para o primeiro 1 0 1 1 &  1 0 1 0 = 1 0 1 0, para o segundo, 1 0 1 0 0 - 1 0 0 1 1= 1 0 0 0
+            idx = idx & (idx - 1);
+        } 
+
+        higher
+    }
+}
+
 /*
  *
  * a parte mais importante é a ordenaçao, como organizar a ordenaçao
@@ -100,8 +144,35 @@ fn receive_input() -> Vec<Bloco>{
     dimensao_blocos
 }
 
+#[inline]
+fn algo( block: &[Bloco]){
+    /*
+     * nos queremos garantir a restriçao que Lj < L i, j < i, como tal
+     * temos ja os comprimentos ordenados, tambem precisamos das larguras
+     * que vao servir para indexar 
+     */
+    let mut larguras: Vec<u32> = block.iter().map(|b| b.l).collect();
+    larguras.sort_unstable();
+    larguras.dedup();
+    
+    let mut tree = Fenw::new( block.len());
+
+    // aqui neste vetor, vamos inicializar e por os blocos que ficam um em cima do
+    // outro, quando esta NONE, significa que nao tem nada por ciam
+    let vetor_bases = vec![NONE; block.len()];
+    
+    for _ in  block{
+ 
+        
+        
+    }
+}
 
 fn main(){
-    let mut input = receive_input();
+    /* receber input e ordenar primariamente  por C*/
+    let input = receive_input();
+
+    /* resolver realmente o problema */
+    algo(&input);
     
 }

@@ -124,7 +124,7 @@ fn receive_input() -> Vec<Bloco>{
 
             let [x, y, z] = b;
             dimensao_blocos.push(Bloco { l: x, c: y, a: z });
-            if y!=z{
+            if y != z{
                 dimensao_blocos.push(Bloco { l: x, c: z, a: y });
             }
             if x != y{

@@ -30,7 +30,7 @@ impl Fenw {
         }
     }
     #[inline]
-    fn uptade( &mut self, mut idx: usize, val: (u32, u32) ){
+    fn update( &mut self, mut idx: usize, val: (u32, u32) ){
         while idx < self.t.len() {
             if self.t[idx].0 < val.0{
                 self.t[idx] = val;

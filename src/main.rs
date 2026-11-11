@@ -6,7 +6,7 @@
 
 const NONE :u32 = u32::MAX;
 
-use std::io::{self, BufRead};
+use std::io::{self, Read};
 
 
 struct Bloco{
@@ -89,49 +89,34 @@ fn sort_blocks_by_dimensions(blocos: &mut [Bloco]){
 }
 
 fn receive_input() -> Vec<Bloco>{
-        let stdin = io::stdin();
-        //RAII do rust, basicamente da lock do mutex da thread, para podermos mexer com segurança no stdin
-        let mut reader = stdin.lock();
+        //o objetivo e passar tudo logo para uma string
+        // evitando fazer varias chamadas read_to_string()
+        let mut input = String::new();
 
-        let mut line = String::new();
+        io::stdin().lock().read_to_string(&mut input).unwrap();
 
-        // a primeira linha contem sempre n
-        reader.read_line(&mut line).unwrap();
-        let n: usize = line.trim().parse().unwrap();
+        //iterador que vai primeiro dar split, depois parse para u32, unwrap porque o input esta sempre bem
+        let mut iter = input
+            .split_ascii_whitespace()
+            .map(|x| x.parse::<u32>().unwrap());
 
-        let mut dimensao_blocos : Vec<Bloco> = Vec::with_capacity(3 * n);
+        // devolve o atual sem option, depois unwrap do valor e avança
+        let n = iter.next().unwrap() as usize;
 
+        let mut dimensao_blocos: Vec<Bloco> = Vec::with_capacity(3 * n);
 
         for _ in 0..n {
-            // reaproveira ja a primeira string criada, evitando mais alocaçoes de memoria
-            line.clear();
-            reader.read_line(&mut line).unwrap();
-
-            // cria um iterador nums, que guarda os valores da linha lida
-            let mut nums = line.split_whitespace().flat_map(str::parse::<u32>);
-
-            //da push. o next() devolve o atual em enum option(como é garantido input correto usa se unwrap:), avançando na iteraçao,
-            let mut b =[
-                nums.next().unwrap(),
-                nums.next().unwrap(),
-                nums.next().unwrap(),
-            ];
-
+            let mut b = [iter.next().unwrap(), iter.next().unwrap(), iter.next().unwrap()];
             b.sort_unstable();
-
-            //aqui faz se as trocas, para as tres rotaçoes possiveis
-            // matendo l <= c
 
             let [x, y, z] = b;
             dimensao_blocos.push(Bloco { l: x, c: y, a: z });
-            if y != z{
+            if y != z {
                 dimensao_blocos.push(Bloco { l: x, c: z, a: y });
             }
-            if x != y{
+            if x != y {
                 dimensao_blocos.push(Bloco { l: y, c: z, a: x });
             }
-
-
         }
 
         sort_blocks_by_dimensions(&mut dimensao_blocos);
@@ -197,7 +182,7 @@ fn algo( block: &[Bloco]){
 
         vetor_bases[i] = best_j;
 
-        tree.uptade(idx_l, ( dp_i, i as u32));
+        tree.update(idx_l, ( dp_i, i as u32));
     }
 
     //isto vai perguntar pela maior torre

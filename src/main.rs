@@ -80,6 +80,7 @@ impl Fenw {
  * garantir a restriçao que lj < li, j < i
  * ordena se decrescente pela a, algo trivial
  */
+#[inline]
 fn sort_blocks_by_dimensions(blocos: &mut [Bloco]){
     blocos.sort_unstable_by(|b1, b2| {
         b1.c.cmp(&b2.c)

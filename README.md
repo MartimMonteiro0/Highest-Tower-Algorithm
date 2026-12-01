@@ -83,8 +83,7 @@ Highest-Tower-Algorithm/
 ├── assets/
 │   └── runtime_benchmark.png   # Execution time vs. n log2 n benchmark plot
 ├── src/
-│   ├── main.rs                 # Final O(n log n) Fenwick Tree DP solver
-│   └── first.rs                # Initial exploratory prototype
+│   └── main.rs                 # Final O(n log n) Fenwick Tree DP solver
 ├── Cargo.toml                  # Rust package manifest (Edition 2024)
 ├── gerador.cpp                 # Random test-instance generator
 ├── relatorio.pdf               # Full technical report (in Portuguese)

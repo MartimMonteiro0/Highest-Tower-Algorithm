@@ -11,6 +11,19 @@ Instead of the classical $\mathcal{O}(n^2)$ dynamic programming formulation, thi
 
 ---
 
+## Table of Contents
+
+- [Problem Overview](#problem-overview)
+- [Algorithmic Approach & Complexity](#algorithmic-approach--complexity)
+- [Repository Structure](#repository-structure)
+- [Getting Started](#getting-started)
+- [Input & Output Specification](#input--output-specification)
+- [Examples](#examples)
+- [Experimental Evaluation](#experimental-evaluation)
+- [Authors](#authors)
+
+---
+
 ## Problem Overview
 
 Given $n$ types of rectangular cuboid blocks, the objective is to determine the **maximum achievable height** of a vertical tower and output a valid sequence of stacked blocks (with their chosen orientations) from **base to top**.
@@ -97,33 +110,27 @@ cd Highest-Tower-Algorithm
 cargo build --release
 ```
 
-Alternatively, compile `src/main.rs` directly with `rustc` using the exact flags from the report:
+### Generating Test Cases & Running
 
-```bash
-rustc --edition 2024 -C opt-level=3 src/main.rs -o tower
-```
+1. Compile the C++ test generator (`gerador.cpp`) with `-O2`:
 
-### Running & Generating Test Cases
+   ```bash
+   g++ -O2 gerador.cpp -o gerador
+   ```
 
-The solver reads from `stdin` and writes to `stdout`:
+2. Generate a test file (`teste.in`):
 
-```bash
-./target/release/ASA-Projeto < input.in
-```
+   ```bash
+   ./gerador <num_blocks> <max_dimension> > teste.in
+   # Example:
+   ./gerador 100000 100000 > teste.in
+   ```
 
-To compile and run the C++ instance generator:
+3. Run the compiled solver on `teste.in` (reads from `stdin` and writes to `stdout`):
 
-```bash
-g++ -O2 gerador.cpp -o gerador
-./gerador <num_blocks> <max_dimension> [seed] > instance.in
-./target/release/ASA-Projeto < instance.in
-```
-
-For example, reproducing a benchmark instance from the report:
-
-```bash
-./gerador 100000 100000 42 | ./target/release/ASA-Projeto
-```
+   ```bash
+   ./target/release/ASA-Projeto < teste.in
+   ```
 
 ---
 
@@ -214,6 +221,7 @@ Ten instances were generated via `./gerador n 100000 42` for $n \in [100\text{k}
 
 ## Authors
 
-Developed by :  
-- **Martim Monteiro** (`ist1118461`)
-- **David Jerónimo** (`ist1115144`)
+Developed by:
+
+- **Martim Monteiro** ([@MartimMonteiro0](https://github.com/MartimMonteiro0))
+- **David Jerónimo** ([@davidsilvajeronimo](https://github.com/davidsilvajeronimo))
